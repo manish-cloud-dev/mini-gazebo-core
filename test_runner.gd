@@ -3,8 +3,12 @@ extends SceneTree
 func _init() -> void:
 	print("=== Running mini-gazebo-core Unit Tests ===")
 
+	var RosBusScript = load("res://ros_bus.gd")
+	var UrdfParserScript = load("res://parsers/urdf_lite_parser.gd")
+	var AutonomyScript = load("res://autonomy/autonomy_sandbox.gd")
+
 	# 1. Test RosBus Pub/Sub
-	var bus = load("res://ros_bus.gd").new()
+	var bus = RosBusScript.new()
 	var received := []
 	bus.subscribe("/cmd_vel", func(msg): received.append(msg))
 	bus.publish("/cmd_vel", {"linear_x": 1.5, "angular_z": -0.5})
@@ -28,15 +32,15 @@ func _init() -> void:
 		</joint>
 	</robot>
 	"""
-	var parsed := UrdfLiteParser.parse_string(sample_urdf)
+	var parsed: Dictionary = UrdfParserScript.parse_string(sample_urdf)
 	assert(parsed["name"] == "test_rover", "URDF robot name failed")
 	assert(parsed["links"].has("base_link"), "URDF base_link missing")
 	assert(parsed["joints"].size() == 1, "URDF joint count mismatch")
 	print("[PASS] UrdfLiteParser XML Parsing")
 
 	# 3. Test Autonomy Sandbox (Obstacle avoidance expression)
-	var sandbox := AutonomySandbox.new()
-	var cmd := sandbox.evaluate("[0.0, 1.5] if front_dist < 1.0 else [1.2, 0.0]", {"front_dist": 0.6})
+	var sandbox = AutonomyScript.new()
+	var cmd: Vector2 = sandbox.evaluate("[0.0, 1.5] if front_dist < 1.0 else [1.2, 0.0]", {"front_dist": 0.6})
 	assert(is_equal_approx(cmd.x, 0.0) and is_equal_approx(cmd.y, 1.5), "AutonomySandbox logic failed")
 	print("[PASS] AutonomySandbox Evaluation")
 
