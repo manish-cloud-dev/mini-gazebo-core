@@ -1,0 +1,19 @@
+name: Core Unit Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  test-core:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout mini-gazebo-core
+        uses: actions/checkout@v4
+
+      - name: Run Headless GDScript Tests
+        run: godot --headless --script test_runner.gd
